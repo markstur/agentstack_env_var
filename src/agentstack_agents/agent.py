@@ -1,26 +1,38 @@
 import os
 
-from a2a.types import (
-    Message,
-)
-from a2a.utils.message import get_message_text
+from a2a.types import Message
+from agentstack_sdk.a2a.extensions.ui.agent_detail import EnvVar
 from agentstack_sdk.server import Server
 from agentstack_sdk.server.context import RunContext
-from agentstack_sdk.a2a.types import AgentMessage
+from agentstack_sdk.a2a.extensions import AgentDetail
 
 server = Server()
 
-@server.agent()
-async def example_agent(input: Message, context: RunContext):
-    """Polite agent that greets the user"""
-    hello_template: str = os.getenv("HELLO_TEMPLATE", "Ciao %s!")
-    yield AgentMessage(text=hello_template % get_message_text(input))
+
+@server.agent(
+    detail=AgentDetail(
+        interaction_mode="multi-turn",
+        variables=[
+            EnvVar(
+                name="THINKING_ENABLED",
+                description="Whether to enable thinking mode for all users",
+                required=True
+            )
+        ]
+    )
+)
+async def env_var_agent(input: Message, context: RunContext):
+    """Agent that uses environment variables for configuration"""
+    thinking_enabled = os.getenv("THINKING_ENABLED", "false").lower() == "true"
+    
+    if thinking_enabled:
+        yield "Thinking mode is enabled. I'll show my reasoning process."
+    else:
+        yield "Thinking mode is disabled. I'll provide direct responses."
+
 
 def run():
-    try:
-        server.run(host=os.getenv("HOST", "127.0.0.1"), port=int(os.getenv("PORT", 8000)))
-    except KeyboardInterrupt:
-        pass
+    server.run(host=os.getenv("HOST", "127.0.0.1"), port=int(os.getenv("PORT", 8000)))
 
 
 if __name__ == "__main__":
