@@ -23,7 +23,7 @@ server = Server()
 )
 async def env_var_agent(input: Message, context: RunContext):
     """Agent that uses environment variables for configuration"""
-    thinking_enabled = os.getenv("THINKING_ENABLED", "false").lower() == "true"
+    thinking_enabled = os.getenv("THINKING_ENABLED").lower() == "true"
     
     if thinking_enabled:
         yield "Thinking mode is enabled. I'll show my reasoning process."
